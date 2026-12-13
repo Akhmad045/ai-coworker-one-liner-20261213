@@ -13,13 +13,23 @@ LINE = (
 )
 
 
+def check_gate(line: str) -> bytes:
+    """Return the exact bytes to write, after checking the kit gate.
+
+    The gate counts characters, not bytes: the em dash is one character
+    but three UTF-8 bytes, so the two lengths differ and both matter
+    (characters for validity, bytes for the size tie-break).
+    """
+    assert 1 <= len(line) <= 120, len(line)
+    assert "\n" not in line and "\r" not in line
+    assert line.strip() == line and line.strip()
+    return line.encode("utf-8")
+
+
 def main() -> None:
-    # Gate: UTF-8 text of 1 to 120 characters, not only whitespace.
-    assert 1 <= len(LINE) <= 120, len(LINE)
-    assert "\n" not in LINE and LINE.strip() == LINE
+    data = check_gate(LINE)
 
     os.makedirs("/output", exist_ok=True)
-    data = LINE.encode("utf-8")
     with open("/output/entry.txt", "wb") as fh:
         fh.write(data)
 
